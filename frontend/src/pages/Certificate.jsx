@@ -59,12 +59,15 @@ function Paper({ c }) {
     )
 }
 
+// Cloudinary: make the paper colour transparent and serve as PNG (old links keep working)
+const sigSrc = (url) => (url && url.includes('/upload/') ? url.replace('/upload/', '/upload/e_make_transparent:20,f_png/') : url)
+
 // k scales it up on the portrait letter, which is narrower
 function Signature({ c, align = 'center', k = 1 }) {
     return (
         <div style={{ textAlign: align, width: cq(24 * k) }}>
             {c.signatureUrl || c.org.signature
-                ? <img src={c.signatureUrl || c.org.signature} alt="" style={{ height: cq(6 * k), margin: align === 'center' ? '0 auto' : '0 0 0 auto', objectFit: 'contain', mixBlendMode: 'multiply' }} />
+                ? <img src={sigSrc(c.signatureUrl || c.org.signature)} alt="" style={{ height: cq(6 * k), margin: align === 'center' ? '0 auto' : '0 0 0 auto', objectFit: 'contain', mixBlendMode: 'multiply' }} />
                 : <div style={{ height: cq(6 * k) }} />}
             <div style={{ borderTop: `${cq(0.15 * k)} solid ${NAVY}`, paddingTop: cq(0.6 * k) }}>
                 <div className="font-extrabold" style={{ fontSize: cq(1.5 * k) }}>{c.signatoryName || ' '}</div>
@@ -216,7 +219,7 @@ function GeneralLetter({ c }) {
                     </div>
                     <div className="shrink-0 text-center" style={{ width: cq(30) }}>
                         {c.signatureUrl || c.org.signature
-                            ? <img src={c.signatureUrl || c.org.signature} alt="" className="mx-auto object-contain" style={{ height: cq(8), maxWidth: cq(26), mixBlendMode: 'multiply' }} />
+                            ? <img src={sigSrc(c.signatureUrl || c.org.signature)} alt="" className="mx-auto object-contain" style={{ height: cq(8), maxWidth: cq(26), mixBlendMode: 'multiply' }} />
                             : <div style={{ height: cq(8) }} />}
                         {c.signOff && <div style={{ fontSize: cq(2) }}>{c.signOff}</div>}
                         <div className="font-extrabold" style={{ fontSize: cq(2.2), marginTop: cq(0.8) }}>{c.signatoryName}</div>
@@ -283,7 +286,7 @@ function LetterBody({ c }) {
                     </div>
                     <div className="shrink-0 text-center" style={{ width: cq(30) }}>
                         {c.signatureUrl || c.org.signature
-                            ? <img src={c.signatureUrl || c.org.signature} alt="" className="mx-auto object-contain" style={{ height: cq(8), maxWidth: cq(26), mixBlendMode: 'multiply' }} />
+                            ? <img src={sigSrc(c.signatureUrl || c.org.signature)} alt="" className="mx-auto object-contain" style={{ height: cq(8), maxWidth: cq(26), mixBlendMode: 'multiply' }} />
                             : <div style={{ height: cq(8) }} />}
                         <div className="font-extrabold" style={{ fontSize: cq(2.3) }}>{c.signatoryName}</div>
                         <div className="whitespace-pre-line font-bold" style={{ fontSize: cq(1.95), lineHeight: 1.35 }}>{c.signatoryTitle}</div>
