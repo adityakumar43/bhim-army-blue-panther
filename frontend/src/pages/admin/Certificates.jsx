@@ -100,15 +100,21 @@ export default function Certificates() {
         setForm((f) => ({ ...f, body: value.slice(0, a) + bold + value.slice(b) }))
     }
 
-    // Numbers the selected lines 1. 2. 3.
-    function makeList() {
+    // Turns the selected lines into a list: '1' numbers, 'i' roman numbers, '•' dots
+    function makeList(kind) {
+        const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv']
         const { selectionStart: a, selectionEnd: b, value } = bodyRef.current
         const start = value.lastIndexOf('\n', a - 1) + 1
         const next = value.indexOf('\n', b)
         const end = next === -1 ? value.length : next
         let n = 0
-        const list = value.slice(start, end).split('\n')
-            .map((l) => (l.trim() ? `${++n}. ${l.trim().replace(/^[0-9]{1,2}[.)]\s+/, '')}` : l)).join('\n')
+        const list = value.slice(start, end).split('\n').map((l) => {
+            if (!l.trim()) return l
+            const text = l.trim().replace(/^([0-9]{1,2}[.)]|[ivx]{1,5}[.)]|[•●-])\s+/i, '')
+            const mark = kind === '1' ? `${n + 1}.` : kind === 'i' ? `${ROMAN[n] || n + 1}.` : '•'
+            n += 1
+            return `${mark} ${text}`
+        }).join('\n')
         setForm((f) => ({ ...f, body: value.slice(0, start) + list + value.slice(end) }))
     }
 
@@ -241,7 +247,9 @@ export default function Certificates() {
                                         placeholder="सविनय निवेदन है कि..." />
                                     <span className="flex gap-2">
                                         <button type="button" onClick={makeBold} className="abtn w-fit font-extrabold">B Bold</button>
-                                        <button type="button" onClick={makeList} className="abtn w-fit">1. List</button>
+                                        <button type="button" onClick={() => makeList('1')} className="abtn w-fit">1. List</button>
+                                        <button type="button" onClick={() => makeList('i')} className="abtn w-fit">i. List</button>
+                                        <button type="button" onClick={() => makeList('•')} className="abtn w-fit">• List</button>
                                     </span>
                                     <span className="text-xs font-normal text-navy/65">Leave an empty line between paragraphs. A long letter carries on to a second page.</span>
                                 </label>

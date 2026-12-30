@@ -171,13 +171,14 @@ function Letterhead({ c }) {
 // Words wrapped in **two stars** are printed bold
 const rich = (text) => String(text || '').split(/\*\*([^\n]+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-bold">{part}</strong> : part))
 
-// Lines starting "1." or "2)" line up as a list: the number on the left, the text beside it
+// Lines starting with a number (1.), a roman number (i.) or a dot (• or -) line up as a list
+const MARKER = /^\s*([0-9०-९]{1,2}[.)]|[ivxIVX]{1,5}[.)]|[•●-])\s+(.*)$/
 const letterLines = (para) => para.split('\n').map((line, i) => {
-    const m = line.match(/^\s*([0-9०-९]{1,2}[.)])\s+(.*)$/)
+    const m = line.match(MARKER)
     if (!m) return <div key={i}>{rich(line)}</div>
     return (
         <div key={i} className="flex" style={{ gap: cq(1), paddingLeft: cq(2), marginTop: cq(0.6) }}>
-            <span className="shrink-0" style={{ minWidth: cq(2.6) }}>{m[1]}</span>
+            <span className="shrink-0" style={{ minWidth: cq(2.6) }}>{m[1] === '-' ? '•' : m[1]}</span>
             <span className="min-w-0 flex-1">{rich(m[2])}</span>
         </div>
     )
