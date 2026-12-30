@@ -334,7 +334,7 @@ function LetterBody({ c }) {
     )
 }
 
-function Status({ c }) {
+export function Status({ c }) {
     const t = certType(c.type)
     if (c.status === 'revoked') {
         return (

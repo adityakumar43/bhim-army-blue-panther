@@ -12,6 +12,7 @@ const certificateSchema = new mongoose.Schema(
         refNo: { type: String, unique: true },
         token: { type: String, unique: true, default: () => crypto.randomBytes(16).toString('hex') },
         type: { type: String, enum: CERT_TYPES, required: true },
+        verifyCode: { type: String, unique: true, sparse: true }, // used by the QR code: shows valid / not valid only
 
         name: { type: String, required: true, trim: true, maxlength: 100 },
         relation: { type: String, enum: RELATIONS, default: '' }, // S/o = son of, D/o = daughter of, W/o = wife of

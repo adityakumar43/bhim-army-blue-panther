@@ -84,6 +84,7 @@ const Polls = page(() => import('./pages/Polls.jsx'))
 const NotFound = page(() => import('./pages/NotFound.jsx'))
 const AdminNotFound = page(() => import('./pages/NotFound.jsx').then((m) => ({ default: m.AdminNotFound })))
 const UpdateDetails = page(() => import('./pages/UpdateDetails.jsx'))
+const Verify = page(() => import('./pages/Verify.jsx'))
 
 export default function App() {
 
@@ -130,6 +131,7 @@ export default function App() {
             <Route path="/receipt/:token" element={<Receipt />} />
             <Route path="/card/:token" element={<Card />} />
             <Route path="/certificate/:token" element={<Certificate />} />
+            <Route path="/verify/:code" element={<Verify />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
 

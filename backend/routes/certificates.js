@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { randomBytes } from 'crypto'
 import QRCode from 'qrcode'
 import Certificate, { CERT_TYPES, TYPE_CODE, RELATIONS } from '../models/Certificate.js'
 import Counter from '../models/Counter.js'
@@ -16,6 +17,13 @@ const router = Router()
 const PREFIX = () => process.env.CERT_PREFIX || 'BBP'
 const site = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '')
 const linkFor = (c) => `${site()}/certificate/${c.token}`
+async function verifyLinkFor(c) {
+  if (!c.verifyCode) {
+    await Certificate.updateOne({ _id: c._id, verifyCode: null }, { verifyCode: randomBytes(16).toString('hex') })
+    c.verifyCode = (await Certificate.findById(c._id).select('verifyCode').lean()).verifyCode
+  }
+  return `${site()}/verify/${c.verifyCode}`
+}
 const cleanPhone = (v) => String(v || '').replace(/\s|-/g, '').replace(/^(\+91|91)(?=\d{10}$)/, '')
 const text = (v, max) => String(v ?? '').trim().slice(0, max)
 
@@ -162,7 +170,17 @@ router.get('/public/:token', async (req, res) => {
     letterhead: c.letterhead, preamble: c.preamble, closing: c.closing, copies: c.copies,
     to: c.to, subject: c.subject, salutation: c.salutation, body: c.body, signOff: c.signOff, place: c.place,
     org: { name: ORG.name, address: ORG.address, regNo: ORG.regNo, signature: process.env.CERT_SIGNATURE_URL || '' },
-    qr: await QRCode.toDataURL(linkFor(c), { margin: 1, width: 240 }),
+    qr: await QRCode.toDataURL(await verifyLinkFor(c), { margin: 1, width: 240 }),
+  })
+})
+
+router.get('/verify/:code', async (req, res) => {
+  const c = await Certificate.findOne({ verifyCode: String(req.params.code) }).lean()
+  if (!c) return res.status(404).json({ message: 'Certificate not found' })
+  res.json({
+    type: c.type, refNo: c.refNo, name: c.type === 'letter' ? undefined : c.name, issueDate: c.issueDate, validUntil: c.validUntil,
+    status: c.status, revokeReason: c.revokeReason, expired: !!c.validUntil && c.validUntil < indiaToday(),
+    org: { name: ORG.name },
   })
 })
 
