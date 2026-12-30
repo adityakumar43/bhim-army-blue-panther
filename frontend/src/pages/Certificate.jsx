@@ -168,6 +168,9 @@ function Letterhead({ c }) {
     )
 }
 
+// Words wrapped in **two stars** are printed bold
+const rich = (text) => String(text || '').split(/\*\*([^\n]+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-bold">{part}</strong> : part))
+
 // A general letter (पत्र): सेवा में, subject, the letter itself and the signature. It can run onto a second page.
 function GeneralLetter({ c }) {
     const toLines = (c.to || '').split('\n').map((l) => l.trim()).filter(Boolean)
@@ -199,7 +202,7 @@ function GeneralLetter({ c }) {
                         <thead><tr><td><div className="page-gap" /></td></tr></thead>
                         <tfoot><tr><td><div className="page-gap" /></td></tr></tfoot>
                         <tbody><tr><td>
-                            {paras.map((p, i) => <p key={i} className="whitespace-pre-line text-justify" style={{ marginBottom: cq(1.6) }}>{p}</p>)}
+                            {paras.map((p, i) => <p key={i} className="whitespace-pre-line text-justify" style={{ marginBottom: cq(1.6) }}>{rich(p)}</p>)}
                         </td></tr></tbody>
                     </table>
                 </div>
@@ -257,7 +260,7 @@ function LetterBody({ c }) {
 
                 <h2 className="text-center font-extrabold" style={{ fontSize: cq(3.1), marginTop: cq(3) }}>नियुक्ति पत्र</h2>
 
-                {c.preamble && <p className="text-justify" style={{ lineHeight: 1.6, marginTop: cq(2.6) }}>{c.preamble}</p>}
+                {c.preamble && <p className="text-justify" style={{ lineHeight: 1.6, marginTop: cq(2.6) }}>{rich(c.preamble)}</p>}
 
                 <table style={{ marginTop: cq(2.6), lineHeight: 1.55 }}>
                     <tbody>
@@ -268,7 +271,7 @@ function LetterBody({ c }) {
                     </tbody>
                 </table>
 
-                <div className="whitespace-pre-line text-justify" style={{ lineHeight: 1.6, marginTop: cq(2.6), textIndent: cq(6) }}>{c.closing}</div>
+                <div className="whitespace-pre-line text-justify" style={{ lineHeight: 1.6, marginTop: cq(2.6), textIndent: cq(6) }}>{rich(c.closing)}</div>
                 {c.validUntil && <p className="font-semibold" style={{ marginTop: cq(1) }}>यह नियुक्ति {day(c.validUntil, 'hi')} तक मान्य है।</p>}
 
                 <div className="mt-auto flex items-end justify-between" style={{ gap: cq(3), paddingBottom: cq(5) }}>

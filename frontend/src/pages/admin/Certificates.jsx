@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { api } from '../../lib/api.js'
 import { PageHeader, Notice, ListLoading, Pill } from './ui.jsx'
@@ -90,6 +90,15 @@ export default function Certificates() {
         leaders[i] = { ...leaders[i], [k]: e.target.value }
         return { ...f, letterhead: { ...f.letterhead, leaders } }
     })
+
+    // Puts **stars** around the selected words, line by line
+    const bodyRef = useRef(null)
+    function makeBold() {
+        const { selectionStart: a, selectionEnd: b, value } = bodyRef.current
+        if (a === b) return
+        const bold = value.slice(a, b).split('\n').map((l) => l.replace(/^(\s*)(\S(?:.*\S)?)(\s*)$/, '$1**$2**$3')).join('\n')
+        setForm((f) => ({ ...f, body: value.slice(0, a) + bold + value.slice(b) }))
+    }
 
     async function uploadSignature(e) {
         const file = e.target.files[0]
@@ -216,8 +225,9 @@ export default function Certificates() {
                                 <label className={`${field} sm:col-span-2`}>विषय (Subject, optional)<input value={form.subject} onChange={set('subject')} maxLength="300" className="input" /></label>
                                 <label className={field}>Greeting<input value={form.salutation} onChange={set('salutation')} maxLength="60" className="input" placeholder="महोदय," /></label>
                                 <label className={`${field} sm:col-span-2 lg:col-span-3`}>पत्र (The letter) *
-                                    <textarea value={form.body} onChange={set('body')} required maxLength="6000" rows="12" className="input leading-relaxed"
+                                    <textarea ref={bodyRef} value={form.body} onChange={set('body')} required maxLength="6000" rows="12" className="input leading-relaxed"
                                         placeholder="सविनय निवेदन है कि..." />
+                                    <button type="button" onClick={makeBold} className="abtn w-fit font-extrabold">B Bold</button>
                                     <span className="text-xs font-normal text-navy/65">Leave an empty line between paragraphs. A long letter carries on to a second page.</span>
                                 </label>
                             </>
