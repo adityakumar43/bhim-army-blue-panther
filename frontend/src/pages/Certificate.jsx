@@ -228,6 +228,14 @@ function GeneralLetter({ c }) {
                                 {copies.map((l, i) => <div key={i}>{l}</div>)}
                             </div>
                         )}
+
+                        {c.place && (
+                            <div className="font-semibold" style={{ marginBottom: cq(2) }}>
+                                <div>स्थान: {c.place}</div>
+                                {/* <div>दिनांक: {ddmmyyyy(c.issueDate)}</div> */}
+                            </div>
+                        )}
+
                         <div className="flex items-end" style={{ gap: cq(1.2) }}>
                             <img src={c.qr} alt="" style={{ width: cq(9), height: cq(9) }} />
                             <span style={{ fontSize: cq(1.15), color: '#6b7280', maxWidth: cq(14) }}>इस पत्र की जाँच हेतु QR स्कैन करें</span>

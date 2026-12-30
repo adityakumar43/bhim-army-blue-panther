@@ -49,6 +49,7 @@ const certificateSchema = new mongoose.Schema(
         salutation: { type: String, trim: true, maxlength: 60 }, // like "महोदय,"
         body: { type: String, trim: true, maxlength: 6000 }, // the letter itself, blank line = new paragraph
         signOff: { type: String, trim: true, maxlength: 60 }, // like "आपका" or "भवदीय"
+        place: { type: String, trim: true, maxlength: 100 }, // स्थान, printed with the date at the foot of a letter
 
         status: { type: String, enum: ['active', 'revoked'], default: 'active' },
         revokedAt: Date,

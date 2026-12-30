@@ -47,7 +47,7 @@ function clean(b, old, scope) {
 
   for (const [k, max] of [['name', 100], ['guardian', 100], ['district', 100], ['post', 120], ['area', 120], ['reason', 300],
   ['signatoryName', 100], ['signatoryTitle', 150], ['address', 300], ['preamble', 2000], ['closing', 1000], ['copies', 1000],
-  ['to', 500], ['subject', 300], ['salutation', 60], ['body', 6000], ['signOff', 60]]) {
+  ['to', 500], ['subject', 300], ['salutation', 60], ['body', 6000], ['signOff', 60], ['place', 100]]) {
     if (has(k)) out[k] = text(b[k], max)
   }
   if (has('showPhone')) out.showPhone = b.showPhone !== false && b.showPhone !== 'false'
@@ -160,7 +160,7 @@ router.get('/public/:token', async (req, res) => {
     status: c.status, revokeReason: c.revokeReason, expired: !!c.validUntil && c.validUntil < today,
     signatureUrl: c.signatureUrl, address: c.address, phone: c.type === 'appointment' && c.showPhone !== false ? c.phone : undefined,
     letterhead: c.letterhead, preamble: c.preamble, closing: c.closing, copies: c.copies,
-    to: c.to, subject: c.subject, salutation: c.salutation, body: c.body, signOff: c.signOff,
+    to: c.to, subject: c.subject, salutation: c.salutation, body: c.body, signOff: c.signOff, place: c.place,
     org: { name: ORG.name, address: ORG.address, regNo: ORG.regNo, signature: process.env.CERT_SIGNATURE_URL || '' },
     qr: await QRCode.toDataURL(linkFor(c), { margin: 1, width: 240 }),
   })

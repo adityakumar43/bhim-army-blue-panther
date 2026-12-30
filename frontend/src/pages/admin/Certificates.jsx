@@ -16,7 +16,7 @@ const EMPTY = {
     address: '', showPhone: true, signatureUrl: '', preamble: '', closing: '', copies: '',
     letterhead: { leaders: [], office: '' },
     // general letter
-    to: '', subject: '', salutation: '', body: '', signOff: '',
+    to: '', subject: '', salutation: '', body: '', signOff: '', place: '',
 }
 const LAYOUT_KEYS = ['letterhead', 'preamble', 'closing', 'copies', 'signatoryName', 'signatoryTitle', 'signatureUrl', 'salutation', 'signOff']
 // Always three boxes for the blue band in the form (empty ones are skipped on the letter)
@@ -309,6 +309,7 @@ export default function Certificates() {
                         <div className="hidden lg:block" />
 
                         {letter && <label className={field}>Sign-off<input value={form.signOff} onChange={set('signOff')} maxLength="60" className="input" placeholder="आपका / भवदीय" /></label>}
+                        {letter && <label className={field}>स्थान (Place, optional)<input value={form.place} onChange={set('place')} maxLength="100" className="input" placeholder="देवरिया" /></label>}
                         <label className={field}>✍️ Signed by (name)<input value={form.signatoryName} onChange={set('signatoryName')} maxLength="100" className="input" /></label>
                         <label className={field}>Their post {letter ? '(optional)' : '(can be 2 lines)'}<textarea value={form.signatoryTitle} onChange={set('signatoryTitle')} maxLength="150" rows="2" className="input" placeholder={'like प्रदेश अध्यक्ष\nमध्यप्रदेश'} /></label>
                         <div className={field}>Signature picture
