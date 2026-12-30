@@ -22,9 +22,10 @@ function printCss(c) {
     // No page margins, so the browser has no room to print its own header/footer (the page link, date and page number).
     // A long letter still gets space at the top and bottom of its later pages from .page-gap (see GeneralLetter).
     const pages = '@page{margin:0}.page-gap{height:14mm}.page-gap-pull{margin-top:-14mm;margin-bottom:-14mm}'
-        // Each printed page of a letter gets the faint logo in its exact centre: the picture is one A4 page tall
-        // and repeats down the letter, so it lines up with every page however long the letter is.
-        + '.wm-screen{display:none}.cert-print .letter-paper{background:#fff url(/letter-watermark.webp) repeat-y 0 0/210mm 297mm}'
+        // Each printed page of a letter gets the faint logo in its centre. It is a real image (phones can leave
+        // out background images), and a fixed element is repeated on every printed page.
+        + '.wm-screen{display:none}.wm-print{display:none}'
+        + '@media print{.cert-print .wm-print{display:block;position:fixed;left:0;top:0;width:210mm;height:297mm;max-width:none;pointer-events:none}}'
     return `.cert-print{display:none}
 @media print{
   @page{size:A4 ${landscape ? 'landscape' : 'portrait'}}
@@ -192,6 +193,7 @@ function GeneralLetter({ c }) {
     return (
         <div className="relative flex flex-col" style={{ minHeight: cq(141.42), fontSize: cq(1.95) }}>
             <img src="/logo.png" alt="" className="wm-screen pointer-events-none absolute left-1/2 -translate-x-1/2 opacity-[0.06]" style={{ width: cq(62), top: cq(48) }} />
+            <img src="/letter-watermark.webp" alt="" className="wm-print" />
             <Letterhead c={c} />
 
             <div className="relative flex flex-1 flex-col" style={{ padding: `${cq(2.6)} ${cq(8)} ${cq(5)}` }}>
