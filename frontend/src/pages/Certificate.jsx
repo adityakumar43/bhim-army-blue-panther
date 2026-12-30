@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useParams } from 'react-router-dom'
 import { api } from '../lib/api.js'
@@ -43,13 +43,13 @@ const fromLine = (c) => {
     return [who, where].filter(Boolean).join(' · ')
 }
 
-function Paper({ c }) {
+function Paper({ c, fit, onFit }) {
     const landscape = isCertificate(c)
     const letter = c.type === 'letter'
     return (
         <div className={`paper relative bg-white text-[#0a1a3f] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] ${letter ? 'letter-paper' : 'overflow-hidden'}`}
             style={{ containerType: 'inline-size', aspectRatio: letter ? undefined : landscape ? '297 / 210' : '210 / 297', fontFamily: 'Mukta, sans-serif' }}>
-            {landscape ? <CertificateBody c={c} /> : letter ? <GeneralLetter c={c} /> : <LetterBody c={c} />}
+            {landscape ? <CertificateBody c={c} /> : letter ? <GeneralLetter c={c} fit={fit} onFit={onFit} /> : <LetterBody c={c} />}
             {c.status === 'revoked' && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <span style={{ fontSize: cq(6.5), whiteSpace: 'nowrap', transform: 'rotate(-24deg)', color: 'rgba(220,38,38,.28)', border: `${cq(0.8)} solid rgba(220,38,38,.28)`, padding: `0 ${cq(3)}` }}
@@ -185,71 +185,82 @@ const letterLines = (para) => para.split('\n').map((line, i) => {
     )
 })
 
-// A general letter (पत्र): सेवा में, subject, the letter itself and the signature. It can run onto a second page.
-function GeneralLetter({ c }) {
+// A letter that runs a little past one page is shrunk to fit. A really long one stays full size on two pages.
+const MIN_FIT = 0.75
+
+function GeneralLetter({ c, fit = 1, onFit }) {
+    const sheet = useRef(null)
+    const [fontsReady, setFontsReady] = useState(false)
+    useEffect(() => { document.fonts.ready.then(() => setFontsReady(true)) }, [])
+    // Only the copy on screen measures itself (onFit); the print copy is given the same size
+    useLayoutEffect(() => {
+        const el = sheet.current
+        if (!onFit || !fontsReady || !el.offsetWidth || fit === null) return
+        if (el.offsetHeight <= el.offsetWidth * 1.4142 + 1) return
+        onFit(fit > MIN_FIT ? Math.round((fit - 0.025) * 1000) / 1000 : null)
+    })
+    const s = (n) => cq(n * (fit || 1))
     const toLines = (c.to || '').split('\n').map((l) => l.trim()).filter(Boolean)
     const paras = (c.body || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
     const copies = (c.copies || '').split('\n').map((l) => l.trim()).filter(Boolean)
     return (
-        <div className="relative flex flex-col" style={{ minHeight: cq(141.42), fontSize: cq(1.95) }}>
+        <div ref={sheet} className="relative flex flex-col" style={{ minHeight: cq(141.42), fontSize: s(1.95) }}>
             <img src="/logo.png" alt="" className="wm-screen pointer-events-none absolute left-1/2 -translate-x-1/2 opacity-[0.06]" style={{ width: cq(62), top: cq(48) }} />
             <img src="/letter-watermark.webp" alt="" className="wm-print hidden" />
             <Letterhead c={c} />
 
-            <div className="relative flex flex-1 flex-col" style={{ padding: `${cq(2.6)} ${cq(8)} ${cq(5)}` }}>
-                <div className="flex justify-between font-semibold" style={{ fontSize: cq(2) }}>
+            <div className="relative flex flex-1 flex-col" style={{ padding: `${s(2.6)} ${cq(8)} ${s(5)}` }}>
+                <div className="flex justify-between font-semibold" style={{ fontSize: s(2) }}>
                     <span>पत्रांक सं० - {c.refNo}</span>
                     <span>दिनांक - {ddmmyyyy(c.issueDate)}</span>
                 </div>
 
-                <div style={{ marginTop: cq(4), lineHeight: 1.6 }}>
+                <div style={{ marginTop: s(4), lineHeight: 1.6 }}>
                     <div>सेवा में,</div>
-                    <div style={{ paddingLeft: cq(4) }}>{toLines.map((l, i) => <div key={i}>{l}</div>)}</div>
+                    <div style={{ paddingLeft: s(4) }}>{toLines.map((l, i) => <div key={i}>{l}</div>)}</div>
                 </div>
 
-                {c.subject && <p className="font-bold" style={{ marginTop: cq(2.6) }}>विषय: {c.subject}</p>}
-                {c.salutation && <p style={{ marginTop: cq(2.6) }}>{c.salutation}</p>}
+                {c.subject && <p className="font-bold" style={{ marginTop: s(2.6) }}>विषय: {c.subject}</p>}
+                {c.salutation && <p style={{ marginTop: s(2.6) }}>{c.salutation}</p>}
 
                 {/* When printed, the empty header and footer rows repeat on every page, leaving a margin at the top and
             bottom of a second page. The negative margin cancels them on the first page. */}
-                <div style={{ marginTop: cq(1.8), lineHeight: 1.7 }}>
+                <div style={{ marginTop: s(1.8), lineHeight: 1.7 }}>
                     <table className="page-gap-pull w-full border-collapse">
                         <thead><tr><td><div className="page-gap" /></td></tr></thead>
                         <tfoot><tr><td><div className="page-gap" /></td></tr></tfoot>
                         <tbody><tr><td>
-                            {paras.map((p, i) => <div key={i} className="text-justify" style={{ marginBottom: cq(1.6) }}>{letterLines(p)}</div>)}
+                            {paras.map((p, i) => <div key={i} className="text-justify" style={{ marginBottom: s(1.6) }}>{letterLines(p)}</div>)}
                         </td></tr></tbody>
                     </table>
                 </div>
 
-                <div className="mt-auto flex items-end justify-between" style={{ gap: cq(3), paddingTop: cq(4) }}>
-                    <div style={{ fontSize: cq(1.75), lineHeight: 1.5 }}>
+                <div className="mt-auto flex items-end justify-between" style={{ gap: s(3), paddingTop: s(4) }}>
+                    <div style={{ fontSize: s(1.75), lineHeight: 1.5 }}>
                         {copies.length > 0 && (
-                            <div style={{ marginBottom: cq(2) }}>
+                            <div style={{ marginBottom: s(2) }}>
                                 <div className="font-bold">प्रति लिपि:</div>
                                 {copies.map((l, i) => <div key={i}>{l}</div>)}
                             </div>
                         )}
-
                         {c.place && (
-                            <div className="font-semibold" style={{ marginBottom: cq(2) }}>
+                            <div className="font-semibold" style={{ marginBottom: s(2) }}>
                                 <div>स्थान: {c.place}</div>
                                 {/* <div>दिनांक: {ddmmyyyy(c.issueDate)}</div> */}
                             </div>
                         )}
-
-                        <div className="flex items-end" style={{ gap: cq(1.2) }}>
-                            <img src={c.qr} alt="" style={{ width: cq(9), height: cq(9) }} />
-                            <span style={{ fontSize: cq(1.15), color: '#6b7280', maxWidth: cq(14) }}>इस पत्र की जाँच हेतु QR स्कैन करें</span>
+                        <div className="flex items-end" style={{ gap: s(1.2) }}>
+                            <img src={c.qr} alt="" style={{ width: s(9), height: s(9) }} />
+                            <span style={{ fontSize: s(1.15), color: '#6b7280', maxWidth: s(14) }}>इस पत्र की जाँच हेतु QR स्कैन करें</span>
                         </div>
                     </div>
-                    <div className="shrink-0 text-center" style={{ width: cq(30) }}>
+                    <div className="shrink-0 text-center" style={{ width: s(30) }}>
                         {c.signatureUrl || c.org.signature
-                            ? <img src={sigSrc(c.signatureUrl || c.org.signature)} alt="" className="mx-auto object-contain" style={{ height: cq(8), maxWidth: cq(26), mixBlendMode: 'multiply' }} />
-                            : <div style={{ height: cq(8) }} />}
-                        {c.signOff && <div style={{ fontSize: cq(2) }}>{c.signOff}</div>}
-                        <div className="font-extrabold" style={{ fontSize: cq(2.2), marginTop: cq(0.8) }}>{c.signatoryName}</div>
-                        {c.signatoryTitle && <div className="whitespace-pre-line font-bold" style={{ fontSize: cq(1.9), lineHeight: 1.35 }}>{c.signatoryTitle}</div>}
+                            ? <img src={sigSrc(c.signatureUrl || c.org.signature)} alt="" className="mx-auto object-contain" style={{ height: s(8), maxWidth: s(26), mixBlendMode: 'multiply' }} />
+                            : <div style={{ height: s(8) }} />}
+                        {c.signOff && <div style={{ fontSize: s(2) }}>{c.signOff}</div>}
+                        <div className="font-extrabold" style={{ fontSize: s(2.2), marginTop: s(0.8) }}>{c.signatoryName}</div>
+                        {c.signatoryTitle && <div className="whitespace-pre-line font-bold" style={{ fontSize: s(1.9), lineHeight: 1.35 }}>{c.signatoryTitle}</div>}
                     </div>
                 </div>
             </div>
@@ -356,6 +367,7 @@ function Status({ c }) {
 }
 
 export default function Certificate() {
+    const [fit, setFit] = useState(1)      // add this line
     const { token } = useParams()
     const [c, setC] = useState(null)
     const [missing, setMissing] = useState(false)
@@ -400,10 +412,10 @@ export default function Certificate() {
                     PDF के लिए: प्रिंट में "Save as PDF" चुनें। For a PDF, choose "Save as PDF" as the printer.
                 </p>
                 <div className="overflow-hidden rounded-lg shadow-xl ring-1 ring-navy/10">
-                    <Paper c={c} />
+                    <Paper c={c} fit={fit} onFit={setFit} />
                 </div>
             </div>
-            {createPortal(<div className="cert-print"><Paper c={c} /></div>, document.body)}
+            {createPortal(<div className="cert-print"><Paper c={c} fit={fit} /></div>, document.body)}
         </>
     )
 }
