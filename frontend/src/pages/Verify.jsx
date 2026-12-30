@@ -16,21 +16,21 @@ function Card({ look, children }) {
     const l = LOOKS[look]
     return (
         <div role="status" className={`overflow-hidden rounded-3xl border bg-white shadow-lg ${l.box}`}>
-            <div className={`px-5 py-7 text-center text-white ${l.head}`}>
-                <div aria-hidden="true" className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-white/20 text-5xl font-extrabold">{l.icon}</div>
-                <p className="mt-3 text-3xl font-extrabold">{l.hi}</p>
-                <p className="text-lg">{l.en}</p>
+            <div className={`px-5 py-4 text-center text-white ${l.head}`}>
+                <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl font-extrabold">{l.icon}</div>
+                <p className="mt-2 text-2xl font-extrabold">{l.hi}</p>
+                <p>{l.en}</p>
             </div>
-            <div className="p-5">{children}</div>
+            <div className="p-4">{children}</div>
         </div>
     )
 }
 
 function Row({ label, value }) {
     return (
-        <div className="border-b border-navy/10 py-3 last:border-0">
+        <div className="border-b border-navy/10 py-2">
             <dt className="text-sm text-navy/65">{label}</dt>
-            <dd className="text-lg font-semibold break-words">{value}</dd>
+            <dd className="font-semibold break-words">{value}</dd>
         </div>
     )
 }
@@ -51,18 +51,18 @@ export default function Verify() {
     const look = !c ? (error === 'Certificate not found' ? 'missing' : 'error') : c.status === 'revoked' ? 'revoked' : c.expired ? 'expired' : 'valid'
 
     return (
-        <div className="mx-auto max-w-md px-4 py-8">
+        <div className="mx-auto max-w-md px-4 py-4">
             <Card look={look}>
                 {c ? (
                     <>
                         <div className="flex items-center gap-3 border-b border-navy/10 pb-3">
-                            <img src="/logo.png" alt="" className="h-14 w-14 object-contain" />
+                            <img src="/logo.png" alt="" className="h-11 w-11 object-contain" />
                             <div className="leading-tight">
                                 <p className="text-sm text-navy/65">जारीकर्ता / Issued by</p>
                                 <p className="text-lg font-extrabold">{ORG_HI}</p>
                             </div>
                         </div>
-                        <dl>
+                        <dl className="grid grid-cols-2 gap-x-4">
                             <Row label="दस्तावेज़ / Document" value={`${t.hi} · ${t.en}`} />
                             {c.name && <Row label="नाम / Name" value={c.name} />}
                             <Row label="क्रमांक / Ref. No." value={c.refNo} />
@@ -78,7 +78,7 @@ export default function Verify() {
                     </p>
                 )}
             </Card>
-            <Link to="/contact" className="mt-4 block text-center font-semibold underline">कोई संदेह है? संपर्क करें · Contact us</Link>
+            <Link to="/contact" className="mt-3 block text-center font-semibold underline">कोई संदेह है? संपर्क करें · Contact us</Link>
         </div>
     )
 }
