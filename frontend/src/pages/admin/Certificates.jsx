@@ -100,6 +100,18 @@ export default function Certificates() {
         setForm((f) => ({ ...f, body: value.slice(0, a) + bold + value.slice(b) }))
     }
 
+    // Numbers the selected lines 1. 2. 3.
+    function makeList() {
+        const { selectionStart: a, selectionEnd: b, value } = bodyRef.current
+        const start = value.lastIndexOf('\n', a - 1) + 1
+        const next = value.indexOf('\n', b)
+        const end = next === -1 ? value.length : next
+        let n = 0
+        const list = value.slice(start, end).split('\n')
+            .map((l) => (l.trim() ? `${++n}. ${l.trim().replace(/^[0-9]{1,2}[.)]\s+/, '')}` : l)).join('\n')
+        setForm((f) => ({ ...f, body: value.slice(0, start) + list + value.slice(end) }))
+    }
+
     async function uploadSignature(e) {
         const file = e.target.files[0]
         e.target.value = ''
@@ -227,7 +239,10 @@ export default function Certificates() {
                                 <label className={`${field} sm:col-span-2 lg:col-span-3`}>पत्र (The letter) *
                                     <textarea ref={bodyRef} value={form.body} onChange={set('body')} required maxLength="6000" rows="12" className="input leading-relaxed"
                                         placeholder="सविनय निवेदन है कि..." />
-                                    <button type="button" onClick={makeBold} className="abtn w-fit font-extrabold">B Bold</button>
+                                    <span className="flex gap-2">
+                                        <button type="button" onClick={makeBold} className="abtn w-fit font-extrabold">B Bold</button>
+                                        <button type="button" onClick={makeList} className="abtn w-fit">1. List</button>
+                                    </span>
                                     <span className="text-xs font-normal text-navy/65">Leave an empty line between paragraphs. A long letter carries on to a second page.</span>
                                 </label>
                             </>

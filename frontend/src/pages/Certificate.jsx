@@ -171,6 +171,18 @@ function Letterhead({ c }) {
 // Words wrapped in **two stars** are printed bold
 const rich = (text) => String(text || '').split(/\*\*([^\n]+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-bold">{part}</strong> : part))
 
+// Lines starting "1." or "2)" line up as a list: the number on the left, the text beside it
+const letterLines = (para) => para.split('\n').map((line, i) => {
+    const m = line.match(/^\s*([0-9०-९]{1,2}[.)])\s+(.*)$/)
+    if (!m) return <div key={i}>{rich(line)}</div>
+    return (
+        <div key={i} className="flex" style={{ gap: cq(1), paddingLeft: cq(2), marginTop: cq(0.6) }}>
+            <span className="shrink-0" style={{ minWidth: cq(2.6) }}>{m[1]}</span>
+            <span className="min-w-0 flex-1">{rich(m[2])}</span>
+        </div>
+    )
+})
+
 // A general letter (पत्र): सेवा में, subject, the letter itself and the signature. It can run onto a second page.
 function GeneralLetter({ c }) {
     const toLines = (c.to || '').split('\n').map((l) => l.trim()).filter(Boolean)
@@ -202,7 +214,7 @@ function GeneralLetter({ c }) {
                         <thead><tr><td><div className="page-gap" /></td></tr></thead>
                         <tfoot><tr><td><div className="page-gap" /></td></tr></tfoot>
                         <tbody><tr><td>
-                            {paras.map((p, i) => <p key={i} className="whitespace-pre-line text-justify" style={{ marginBottom: cq(1.6) }}>{rich(p)}</p>)}
+                            {paras.map((p, i) => <div key={i} className="text-justify" style={{ marginBottom: cq(1.6) }}>{letterLines(p)}</div>)}
                         </td></tr></tbody>
                     </table>
                 </div>
