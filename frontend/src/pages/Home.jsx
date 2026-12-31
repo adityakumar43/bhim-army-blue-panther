@@ -13,6 +13,7 @@ import { campaigns } from '../data/compaigns.js'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import SamvidhanBanner from '../components/SamvidhanBanner.jsx'
+import NewYearBanner from '../components/NewYearBanner.jsx'
 
 // The leaders section is near the bottom, so it (and its long texts) is loaded separately, after the top of the page
 const InspirationsPreview = lazy(() => import('../components/InspirationsPreview.jsx'))
@@ -109,6 +110,8 @@ export default function Home() {
 
       {/* 25 and 26 November only: the Samvidhan Divas banner (it hides itself on other days) */}
       <SamvidhanBanner />
+
+      <NewYearBanner />
 
       {/* While the slides load for the first time, an empty box of the same size keeps the page from jumping */}
       {slides === null

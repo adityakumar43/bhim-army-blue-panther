@@ -28,6 +28,7 @@ const page = (load) => lazy(() => load().then((m) => { try { sessionStorage.remo
   if (!reloaded) { window.location.reload(); return new Promise(() => { }) }
   throw err
 }))
+const NewYearCard = page(() => import('./pages/NewYearCard.jsx'))
 const News = page(() => import('./pages/News.jsx'))
 const Detail = page(() => import('./pages/Detail.jsx'))
 const Certificate = page(() => import('./pages/Certificate.jsx'))
@@ -102,75 +103,76 @@ export default function App() {
         {!isAdmin && <PageBand />}
         {/* A crash on a page (or a page that cannot be downloaded after an update) shows a message, not a white screen */}
         <ErrorBoundary resetKey={pathname}>
-        <Suspense fallback={<Loading page />}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/news" element={<News />} />
-            <Route path="/news/:id" element={<Detail kind="news" />} />
-            <Route path="/events" element={<Events />} />
-            <Route path="/events/:id" element={<Detail kind="events" />} />
-            <Route path="/polls" element={<Polls />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/join" element={<Join />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/leadership/states" element={<StatesList />} />
-            <Route path="/leadership/states/:code" element={<StateLeaders />} />
-            <Route path="/inspirations" element={<Inspirations />} />
-            <Route path="/inspirations/:slug" element={<Inspiration />} />
-            <Route path="/membership/status" element={<MemberStatus />} />
-            <Route path="/leaderboard" element={<Leaderboard />} />
-            <Route path="/samvidhan" element={<Samvidhan />} />
-            <Route path="/membership/update" element={<UpdateDetails />} />
-            <Route path="/help" element={<HelpDesk />} />
-            <Route path="/volunteer" element={<Volunteer />} />
-            <Route path="/downloads" element={<Downloads />} />
-            <Route path="/videos" element={<Videos />} />
-            <Route path="/campaigns" element={<Campaigns />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/donate" element={<Donate />} />
-            <Route path="/receipt/:token" element={<Receipt />} />
-            <Route path="/card/:token" element={<Card />} />
-            <Route path="/certificate/:token" element={<Certificate />} />
-            <Route path="/verify/:code" element={<Verify />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
+          <Suspense fallback={<Loading page />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/news" element={<News />} />
+              <Route path="/news/:id" element={<Detail kind="news" />} />
+              <Route path="/events" element={<Events />} />
+              <Route path="/events/:id" element={<Detail kind="events" />} />
+              <Route path="/polls" element={<Polls />} />
+              <Route path="/gallery" element={<Gallery />} />
+              <Route path="/join" element={<Join />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/leadership/states" element={<StatesList />} />
+              <Route path="/leadership/states/:code" element={<StateLeaders />} />
+              <Route path="/inspirations" element={<Inspirations />} />
+              <Route path="/inspirations/:slug" element={<Inspiration />} />
+              <Route path="/membership/status" element={<MemberStatus />} />
+              <Route path="/leaderboard" element={<Leaderboard />} />
+              <Route path="/samvidhan" element={<Samvidhan />} />
+              <Route path="/membership/update" element={<UpdateDetails />} />
+              <Route path="/help" element={<HelpDesk />} />
+              <Route path="/volunteer" element={<Volunteer />} />
+              <Route path="/downloads" element={<Downloads />} />
+              <Route path="/videos" element={<Videos />} />
+              <Route path="/campaigns" element={<Campaigns />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/donate" element={<Donate />} />
+              <Route path="/receipt/:token" element={<Receipt />} />
+              <Route path="/card/:token" element={<Card />} />
+              <Route path="/certificate/:token" element={<Certificate />} />
+              <Route path="/verify/:code" element={<Verify />} />
+              <Route path="/new-year" element={<NewYearCard />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
 
-            <Route path="/admin/login" element={<Login />} />
-            <Route path="/admin/set-password" element={<SetPassword />} />
-            <Route path="/admin" element={<ProtectedRoute><SessionWatch /><AdminLayout /></ProtectedRoute>}>
-              <Route index element={<Overview />} />
-              <Route path="news" element={<Perm perm="content"><Content key="news" kind="news" /></Perm>} />
-              <Route path="events" element={<Perm perm="content"><Content key="events" kind="events" /></Perm>} />
-              <Route path="gallery" element={<Perm perm="content"><Content key="gallery" kind="gallery" /></Perm>} />
-              <Route path="slides" element={<Perm perm="content"><Content key="slides" kind="slides" /></Perm>} />
-              <Route path="leaders" element={<Perm perm="leaders"><Leaders /></Perm>} />
-              <Route path="updates" element={<Perm perm="content"><Updates /></Perm>} />
-              <Route path="members" element={<Perm perm={['members', 'district']}><Members /></Perm>} />
-              <Route path="videos" element={<Perm perm="content"><VideosAdmin /></Perm>} />
-              <Route path="downloads" element={<Perm perm="content"><DownloadsAdmin /></Perm>} />
-              <Route path="volunteers" element={<Perm perm={['members', 'district']}><Volunteers /></Perm>} />
-              <Route path="certificates" element={<Perm perm="members"><Certificates /></Perm>} />
-              <Route path="helpdesk" element={<Perm perm={['helpdesk', 'district']}><HelpDeskAdmin /></Perm>} />
-              <Route path="messages" element={<Perm perm="messages"><Messages /></Perm>} />
-              <Route path="donations" element={<Perm perm="donations"><Donations /></Perm>} />
-              <Route path="team" element={<Perm perm="team"><Team /></Perm>} />
-              <Route path="activity" element={<Perm perm="admins"><Activity /></Perm>} />
-              <Route path="backup" element={<Perm perm="admins"><Backup /></Perm>} />
-              <Route path="mailouts" element={<Perm perm="members"><Mailouts /></Perm>} />
-              <Route path="growth" element={<Perm perm="members"><Growth /></Perm>} />
-              <Route path="notifications" element={<Perm perm="content"><Notifications /></Perm>} />
-              <Route path="visitors" element={<Perm perm={['content', 'members']}><Visitors /></Perm>} />
-              <Route path="print-cards" element={<Perm perm={['members', 'district']}><PrintCards /></Perm>} />
-              <Route path="checkin" element={<Perm perm={['members', 'content', 'district', 'checkin']}><CheckIn /></Perm>} />
-              <Route path="checkin/:eventId" element={<Perm perm={['members', 'content', 'district', 'checkin']}><CheckIn /></Perm>} />
-              <Route path="polls" element={<Perm perm="members"><AdminPolls /></Perm>} />
-              <Route path="guide" element={<Guide />} />
-              <Route path="security" element={<Security />} />
-              <Route path="*" element={<AdminNotFound />} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+              <Route path="/admin/login" element={<Login />} />
+              <Route path="/admin/set-password" element={<SetPassword />} />
+              <Route path="/admin" element={<ProtectedRoute><SessionWatch /><AdminLayout /></ProtectedRoute>}>
+                <Route index element={<Overview />} />
+                <Route path="news" element={<Perm perm="content"><Content key="news" kind="news" /></Perm>} />
+                <Route path="events" element={<Perm perm="content"><Content key="events" kind="events" /></Perm>} />
+                <Route path="gallery" element={<Perm perm="content"><Content key="gallery" kind="gallery" /></Perm>} />
+                <Route path="slides" element={<Perm perm="content"><Content key="slides" kind="slides" /></Perm>} />
+                <Route path="leaders" element={<Perm perm="leaders"><Leaders /></Perm>} />
+                <Route path="updates" element={<Perm perm="content"><Updates /></Perm>} />
+                <Route path="members" element={<Perm perm={['members', 'district']}><Members /></Perm>} />
+                <Route path="videos" element={<Perm perm="content"><VideosAdmin /></Perm>} />
+                <Route path="downloads" element={<Perm perm="content"><DownloadsAdmin /></Perm>} />
+                <Route path="volunteers" element={<Perm perm={['members', 'district']}><Volunteers /></Perm>} />
+                <Route path="certificates" element={<Perm perm="members"><Certificates /></Perm>} />
+                <Route path="helpdesk" element={<Perm perm={['helpdesk', 'district']}><HelpDeskAdmin /></Perm>} />
+                <Route path="messages" element={<Perm perm="messages"><Messages /></Perm>} />
+                <Route path="donations" element={<Perm perm="donations"><Donations /></Perm>} />
+                <Route path="team" element={<Perm perm="team"><Team /></Perm>} />
+                <Route path="activity" element={<Perm perm="admins"><Activity /></Perm>} />
+                <Route path="backup" element={<Perm perm="admins"><Backup /></Perm>} />
+                <Route path="mailouts" element={<Perm perm="members"><Mailouts /></Perm>} />
+                <Route path="growth" element={<Perm perm="members"><Growth /></Perm>} />
+                <Route path="notifications" element={<Perm perm="content"><Notifications /></Perm>} />
+                <Route path="visitors" element={<Perm perm={['content', 'members']}><Visitors /></Perm>} />
+                <Route path="print-cards" element={<Perm perm={['members', 'district']}><PrintCards /></Perm>} />
+                <Route path="checkin" element={<Perm perm={['members', 'content', 'district', 'checkin']}><CheckIn /></Perm>} />
+                <Route path="checkin/:eventId" element={<Perm perm={['members', 'content', 'district', 'checkin']}><CheckIn /></Perm>} />
+                <Route path="polls" element={<Perm perm="members"><AdminPolls /></Perm>} />
+                <Route path="guide" element={<Guide />} />
+                <Route path="security" element={<Security />} />
+                <Route path="*" element={<AdminNotFound />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </ErrorBoundary>
       </main>
       {!isAdmin && <Footer />}
