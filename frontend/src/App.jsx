@@ -134,6 +134,7 @@ export default function App() {
               <Route path="/certificate/:token" element={<Certificate />} />
               <Route path="/verify/:code" element={<Verify />} />
               <Route path="/new-year" element={<NewYearCard />} />
+              <Route path="/greeting/:occasion" element={<NewYearCard />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
 

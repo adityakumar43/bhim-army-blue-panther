@@ -1,11 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ORG } from '../lib/orgInfo.js'
 
 // A greeting card drawn on the visitor's own device. The name and photo are never sent to the server.
 const W = 1080
 const H = 1350
-const FILE = 'happy-new-year-2027.png'
+
+// One design, many occasions. To add a card, copy a block and change the words. Its page is /greeting/<name of the block>.
+const OCCASIONS = {
+    'new-year': {
+        title: 'HAPPY NEW YEAR', line: 'नव वर्ष 2027 की हार्दिक शुभकामनाएँ', big: '2027',
+        heading: { hi: 'नव वर्ष शुभकामना कार्ड', en: 'Your New Year card' },
+    },
+    'republic-day': {
+        title: 'HAPPY REPUBLIC DAY', line: 'गणतंत्र दिवस की हार्दिक शुभकामनाएँ', big: '26 जनवरी',
+        heading: { hi: 'गणतंत्र दिवस शुभकामना कार्ड', en: 'Your Republic Day card' },
+    },
+    'holi': {
+        title: 'HAPPY HOLI', line: 'होली की हार्दिक शुभकामनाएँ', big: 'होली',
+        heading: { hi: 'होली शुभकामना कार्ड', en: 'Your Holi card' },
+    },
+    'ambedkar-jayanti': {
+        title: 'AMBEDKAR JAYANTI', line: 'आंबेडकर जयंती की हार्दिक शुभकामनाएँ', big: '14 अप्रैल',
+        heading: { hi: 'आंबेडकर जयंती शुभकामना कार्ड', en: 'Your Ambedkar Jayanti card' },
+    },
+}
 
 const loadImage = (src) => new Promise((resolve) => {
     const img = new Image()
@@ -67,7 +87,7 @@ function footer(ctx) {
     ctx.textAlign = 'center'
 }
 
-function draw(ctx, { name, place, photo, logo }) {
+function draw(ctx, { occasion, name, place, photo, logo }) {
     const bg = ctx.createRadialGradient(W / 2, 700, 60, W / 2, 700, 950)
     bg.addColorStop(0, '#1f55d0')
     bg.addColorStop(0.5, '#0b2168')
@@ -100,8 +120,8 @@ function draw(ctx, { name, place, photo, logo }) {
         ctx.drawImage(logo, W / 2 - 86, 49, 172, 172)
     }
     text(ctx, 'भीम आर्मी ब्लू पैंथर', 300, 54, '#fff')
-    text(ctx, 'HAPPY NEW YEAR', 420, 96, '#ffcb33')
-    text(ctx, 'नव वर्ष 2027 की हार्दिक शुभकामनाएँ', 505, 50, '#fff')
+    text(ctx, occasion.title, 420, 96, '#ffcb33')
+    text(ctx, occasion.line, 505, 50, '#fff')
 
     // With a photo: a round picture. Without one: a large year.
     if (photo) {
@@ -123,7 +143,7 @@ function draw(ctx, { name, place, photo, logo }) {
         ctx.arc(cx, cy, r, 0, Math.PI * 2)
         ctx.stroke()
     } else {
-        text(ctx, '2027', 880, 320, '#ffcb33')
+        text(ctx, occasion.big, 880, occasion.big.length > 4 ? 200 : 320, '#ffcb33')
     }
 
     if (name) text(ctx, name, 1055, 64, '#fff')
@@ -139,6 +159,10 @@ function draw(ctx, { name, place, photo, logo }) {
 export default function NewYearCard() {
     const { i18n } = useTranslation()
     const hi = i18n.language === 'hi'
+    const { occasion: key } = useParams()
+    const id = OCCASIONS[key] ? key : 'new-year' // /new-year has no name in its address
+    const occasion = OCCASIONS[id]
+    const FILE = `${id}.png`
     const canvas = useRef(null)
     const [name, setName] = useState('')
     const [place, setPlace] = useState('')
@@ -153,8 +177,8 @@ export default function NewYearCard() {
     }, [])
 
     useEffect(() => {
-        if (assets) draw(canvas.current.getContext('2d'), { name: name.trim(), place: place.trim(), photo, logo: assets.logo })
-    }, [name, place, photo, assets])
+        if (assets) draw(canvas.current.getContext('2d'), { occasion, name: name.trim(), place: place.trim(), photo, logo: assets.logo })
+    }, [occasion, name, place, photo, assets])
 
     async function choosePhoto(e) {
         const file = e.target.files[0]
@@ -180,7 +204,7 @@ export default function NewYearCard() {
     async function share() {
         const file = await toFile()
         if (navigator.canShare?.({ files: [file] })) {
-            await navigator.share({ files: [file], text: 'नव वर्ष 2027 की हार्दिक शुभकामनाएँ! bhimarmybluepanther.org/new-year' }).catch(() => { /* closed by the visitor */ })
+            await navigator.share({ files: [file], text: `${occasion.line}! bhimarmybluepanther.org/greeting/${id}` }).catch(() => { /* closed by the visitor */ })
         } else {
             setMessage(hi ? 'यहाँ सीधे शेयर नहीं हो सकता। पहले डाउनलोड करें।' : 'Sharing is not supported here. Please download first.')
         }
@@ -190,7 +214,7 @@ export default function NewYearCard() {
     return (
         <div className="mx-auto max-w-5xl px-4 py-5">
             <div className="text-center">
-                <h1 className="text-2xl font-extrabold sm:text-3xl">{hi ? '🎉 नव वर्ष शुभकामना कार्ड' : '🎉 Your New Year card'}</h1>
+                <h1 className="text-2xl font-extrabold sm:text-3xl">🎉 {hi ? occasion.heading.hi : occasion.heading.en}</h1>
                 <p className="text-navy/70">{hi ? '30 सेकंड में बनाएँ और अपनों को भेजें' : 'Make it in 30 seconds and send it to your people'}</p>
             </div>
 
