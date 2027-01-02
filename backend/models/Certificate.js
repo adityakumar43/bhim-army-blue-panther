@@ -51,6 +51,7 @@ const certificateSchema = new mongoose.Schema(
         body: { type: String, trim: true, maxlength: 6000 }, // the letter itself, blank line = new paragraph
         signOff: { type: String, trim: true, maxlength: 60 }, // like "आपका" or "भवदीय"
         place: { type: String, trim: true, maxlength: 100 }, // स्थान, printed with the date at the foot of a letter
+        textSize: { type: String, maxlength: 3 }, // letter text size in percent, empty means 100
 
         status: { type: String, enum: ['active', 'revoked'], default: 'active' },
         revokedAt: Date,

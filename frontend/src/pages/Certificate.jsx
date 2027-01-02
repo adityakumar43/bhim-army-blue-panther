@@ -199,7 +199,7 @@ function GeneralLetter({ c, fit = 1, onFit }) {
         if (el.offsetHeight <= el.offsetWidth * 1.4142 + 1) return
         onFit(fit > MIN_FIT ? Math.round((fit - 0.025) * 1000) / 1000 : null)
     })
-    const s = (n) => cq(n * (fit || 1))
+    const s = (n) => cq(n * ((Number(c.textSize) || 100) / 100) * (fit || 1))
     const toLines = (c.to || '').split('\n').map((l) => l.trim()).filter(Boolean)
     const paras = (c.body || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
     const copies = (c.copies || '').split('\n').map((l) => l.trim()).filter(Boolean)

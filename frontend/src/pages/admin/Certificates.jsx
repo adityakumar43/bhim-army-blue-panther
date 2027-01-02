@@ -16,7 +16,7 @@ const EMPTY = {
     address: '', showPhone: true, signatureUrl: '', preamble: '', closing: '', copies: '',
     letterhead: { leaders: [], office: '' },
     // general letter
-    to: '', subject: '', salutation: '', body: '', signOff: '', place: '',
+    to: '', subject: '', salutation: '', body: '', signOff: '', place: '', textSize: '',
 }
 const LAYOUT_KEYS = ['letterhead', 'preamble', 'closing', 'copies', 'signatoryName', 'signatoryTitle', 'signatureUrl', 'salutation', 'signOff']
 // Always three boxes for the blue band in the form (empty ones are skipped on the letter)
@@ -310,6 +310,9 @@ export default function Certificates() {
 
                         {letter && <label className={field}>Sign-off<input value={form.signOff} onChange={set('signOff')} maxLength="60" className="input" placeholder="आपका / भवदीय" /></label>}
                         {letter && <label className={field}>स्थान (Place, optional)<input value={form.place} onChange={set('place')} maxLength="100" className="input" placeholder="देवरिया" /></label>}
+                        {letter && <label className={field}>अक्षर का आकार / Text size<select value={form.textSize} onChange={set('textSize')} className="input">
+                            <option value="85">छोटा / Small</option><option value="">सामान्य / Normal</option><option value="115">बड़ा / Large</option><option value="130">बहुत बड़ा / Extra large</option>
+                        </select></label>}
                         <label className={field}>✍️ Signed by (name)<input value={form.signatoryName} onChange={set('signatoryName')} maxLength="100" className="input" /></label>
                         <label className={field}>Their post {letter ? '(optional)' : '(can be 2 lines)'}<textarea value={form.signatoryTitle} onChange={set('signatoryTitle')} maxLength="150" rows="2" className="input" placeholder={'like प्रदेश अध्यक्ष\nमध्यप्रदेश'} /></label>
                         <div className={field}>Signature picture
